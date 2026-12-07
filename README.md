@@ -1,44 +1,50 @@
 # pdf-compressor
 
-適合畫冊、掃描電子書與大型 PDF 的命令列瘦身工具（基於 Ghostscript，純 Python 標準函式庫、無需安裝第三方 Python 套件）。
+English | [正體中文](README.zh-TW.md)
 
-## 環境需求
+A zero-dependency Python CLI tool for compressing artbooks, scanned e-books, and large PDFs using Ghostscript.
+
+## Requirements
 
 - Python 3.9+
-- [Ghostscript](https://www.ghostscript.com/)（`brew install ghostscript`）
-- [qpdf](https://qpdf.sourceforge.io/)（選用，用於 `--inspect` 檢查與壓縮後完整性驗證：`brew install qpdf`）
+- [Ghostscript](https://www.ghostscript.com/) (`brew install ghostscript`)
+- [qpdf](https://qpdf.sourceforge.io/) *(optional, used for `--inspect` and post-compression integrity checks: `brew install qpdf`)*
 
-## 內建方案 (`-p` / `--preset`)
+## Presets (`-p` / `--preset`)
 
-| 方案 | 說明 | 預設檔名後綴 |
+| Preset | Description | Default Suffix |
 | :--- | :--- | :--- |
-| `archive`（預設） | 保留原解析度 + 高畫質 JPEG（`QFactor=0.25`，4:4:4 無色度抽樣），適合畫冊收藏 | `_高畫質瘦身` |
-| `balanced` | 降採樣至 200 DPI + 中高畫質 JPEG（`QFactor=0.40`），適合平板／電腦閱讀 | `_200dpi` |
-| `compact` | 降採樣至 150 DPI + 標準 JPEG（`QFactor=0.60`），適合手機瀏覽或分享 | `_150dpi` |
+| `archive` *(default)* | Preserves original resolution + high-quality JPEG (`QFactor=0.25`, 4:4:4 chroma subsampling). Ideal for artbook archiving. | `_高畫質瘦身` |
+| `balanced` | Downsamples to 200 DPI + medium-high JPEG (`QFactor=0.40`). Great for tablet / desktop reading. | `_200dpi` |
+| `compact` | Downsamples to 150 DPI + standard JPEG (`QFactor=0.60`). Best for mobile viewing or sharing. | `_150dpi` |
 
-## 使用方式
+## Usage
 
 ```bash
-# 檢查 PDF 頁數、解析度與圖片壓縮格式（不執行壓縮）
+# Inspect PDF page count, image resolutions, and compression formats (no changes made)
 ./pdf_compressor.py --inspect book.pdf
 
-# 高畫質收藏模式（預設，保留原解析度，另存新檔不覆蓋原檔）
+# Archive mode (default: keeps original resolution, saves as a new file)
 ./pdf_compressor.py book.pdf
 
-# 平衡閱讀版（200 DPI）或極致輕量版（150 DPI）
+# Balanced (200 DPI) or Compact (150 DPI) mode
 ./pdf_compressor.py book.pdf -p balanced
 ./pdf_compressor.py book.pdf -p compact
 
-# 批次處理多個 PDF 或整個資料夾
+# Batch process multiple PDFs or an entire directory
 ./pdf_compressor.py *.pdf -p archive
-./pdf_compressor.py ./資料夾路徑 -p balanced
+./pdf_compressor.py ./folder_path -p balanced
 
-# 自訂 DPI 與 JPEG 品質
+# Custom DPI, JPEG quality, and output filename
 ./pdf_compressor.py book.pdf --dpi 250 --qfactor 0.30 -o output.pdf
 ```
 
-## 特色
+## Features
 
-- **不覆蓋原檔**：預設另存新檔，若目標已存在會自動跳過（需加上 `-f` 才覆蓋）。
-- **原子寫入**：壓縮過程先寫入暫存檔，中斷或失敗時自動清理，不會產生損壞的 PDF。
-- **自動驗證**：若系統有安裝 `qpdf`，壓縮完成會自動檢查頁數與檔案結構完整性。
+- **Non-destructive**: Always writes to a new file by default and skips existing targets unless `-f` / `--force` is passed.
+- **Atomic writes**: Compresses to a temporary file first and cleans it up automatically on interruption (`Ctrl+C`) or error, preventing corrupted PDFs.
+- **Automatic verification**: If `qpdf` is installed, automatically checks page count and file integrity after compression.
+
+## License
+
+[MIT](LICENSE)
